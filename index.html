@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mind Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #e9c46a;
+    --gold-soft: #f4d58d;
+    --gold-dim: #8a6a2a;
+    --violet-deep: #0b0720;
+    --violet-mid: #1a1038;
+    --violet-glow: #6a4cff;
+    --ink: #120a2e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Cinzel', serif;
+    color: var(--gold-soft);
+    background: radial-gradient(ellipse at 30% 10%, #2a1960 0%, var(--violet-mid) 35%, var(--violet-deep) 75%, #050210 100%);
+  }
+
+  /* Starfield — two layered, drifting star sheets made of box-shadows */
+  .stars, .stars::after {
+    position: fixed;
+    top: 0; left: 0;
+    width: 2px; height: 2px;
+    background: transparent;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .stars {
+    box-shadow:
+      137px 221px #fff, 521px 88px #fff, 783px 412px #fff, 1104px 150px #fff,
+      289px 650px #fff, 914px 702px #fff, 1301px 540px #fff, 44px 480px #fff,
+      668px 300px #fff, 1250px 820px #fff, 389px 40px #fff, 860px 180px #fff,
+      200px 770px #fff, 1150px 390px #fff, 600px 600px #fff, 980px 60px #fff,
+      1370px 680px #fff, 100px 100px #fff, 450px 500px #fff, 720px 820px #fff,
+      1040px 250px #fff, 60px 870px #fff, 330px 200px #fff, 880px 470px #fff,
+      1220px 110px #fff, 500px 330px #fff, 760px 720px #fff, 1180px 610px #fff,
+      250px 360px #fff, 940px 880px #fff, 1410px 230px #fff, 70px 320px #fff,
+      410px 820px #fff, 670px 90px #fff, 1320px 360px #fff, 170px 570px #fff,
+      590px 260px #fff, 810px 540px #fff, 1080px 780px #fff, 20px 620px #fff,
+      360px 110px #fff, 700px 440px #fff, 990px 340px #fff, 1270px 760px #fff,
+      470px 720px #fff, 840px 250px #fff, 1360px 490px #fff, 130px 700px #fff,
+      550px 170px #fff, 920px 620px #fff, 1200px 30px #fff, 80px 190px #fff,
+      420px 380px #fff, 780px 110px #fff, 1060px 580px #fff, 1390px 850px #fff;
+    animation: twinkleA 7s ease-in-out infinite alternate;
+  }
+  .stars::after {
+    content: "";
+    box-shadow:
+      300px 100px #fff, 650px 520px #fff, 1150px 230px #fff, 90px 420px #fff,
+      540px 780px #fff, 870px 360px #fff, 1270px 670px #fff, 180px 150px #fff,
+      380px 620px #fff, 720px 230px #fff, 1020px 800px #fff, 230px 40px #fff,
+      490px 450px #fff, 830px 880px #fff, 1180px 470px #fff, 60px 760px #fff,
+      340px 280px #fff, 620px 90px #fff, 980px 540px #fff, 1330px 140px #fff,
+      150px 850px #fff, 440px 200px #fff, 760px 660px #fff, 1110px 340px #fff,
+      1400px 580px #fff, 260px 500px #fff, 580px 330px #fff, 900px 130px #fff,
+      1240px 890px #fff, 40px 260px #fff, 460px 600px #fff, 780px 800px #fff,
+      1090px 70px #fff, 1420px 390px #fff, 210px 680px #fff, 530px 240px #fff,
+      810px 470px #fff, 1130px 830px #fff, 1370px 50px #fff, 110px 540px #fff;
+    animation: twinkleB 11s ease-in-out infinite alternate;
+  }
+  @keyframes twinkleA { from { opacity: .35; } to { opacity: 1; } }
+  @keyframes twinkleB { from { opacity: .9; } to { opacity: .25; } }
+
+  header {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 18px 20px 8px;
+  }
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    letter-spacing: 0.35em;
+    font-size: 26px;
+    color: var(--gold);
+    text-shadow: 0 0 24px rgba(233, 196, 106, 0.45), 0 0 2px #000;
+  }
+  h1::before, h1::after {
+    content: "✦";
+    margin: 0 18px;
+    color: var(--gold-dim);
+    font-size: 18px;
+    vertical-align: middle;
+  }
+  .instructions {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 20px;
+    color: #d6c9ff;
+    margin-top: 10px;
+    opacity: 0.92;
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  main {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 24px;
+    padding: 10px 28px 24px;
+    height: calc(100vh - 120px);
+  }
+
+  /* ─── Chart ─── */
+  .chart {
+    position: relative;
+    border: 1px solid rgba(233, 196, 106, 0.22);
+    border-radius: 14px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(106, 76, 255, 0.18), transparent 60%),
+      linear-gradient(180deg, rgba(20, 12, 50, 0.55), rgba(12, 6, 32, 0.75));
+    box-shadow: inset 0 0 40px rgba(106, 76, 255, 0.12), 0 10px 40px rgba(0,0,0,0.5);
+    padding: 14px;
+    overflow: hidden;
+  }
+  .chart::before, .chart::after {
+    content: "";
+    position: absolute;
+    width: 46px; height: 46px;
+    border: 1px solid var(--gold-dim);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .chart::before { top: 6px; left: 6px; border-right: 0; border-bottom: 0; }
+  .chart::after  { bottom: 6px; right: 6px; border-left: 0; border-top: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 8px;
+    background: linear-gradient(155deg, rgba(42, 28, 82, 0.85), rgba(18, 10, 46, 0.85));
+    border: 1px solid rgba(233, 196, 106, 0.18);
+    transition: transform .35s cubic-bezier(.2,.9,.3,1.2), box-shadow .35s, border-color .35s;
+    cursor: default;
+    will-change: transform;
+  }
+  .card:hover {
+    transform: scale(1.12);
+    border-color: var(--gold);
+    box-shadow: 0 0 18px rgba(233, 196, 106, 0.55), inset 0 0 10px rgba(233, 196, 106, 0.25);
+    z-index: 3;
+  }
+  .card .num {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+  .card .icon {
+    width: 22px;
+    height: 22px;
+    color: #e6d9ff;
+    filter: drop-shadow(0 0 4px rgba(180, 150, 255, 0.6));
+  }
+  .card .icon svg { width: 100%; height: 100%; stroke-width: 1.6; }
+
+  /* ─── Crystal Ball column ─── */
+  .orb-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .orb-stand {
+    width: 220px;
+    height: 34px;
+    margin-top: -10px;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse at 50% 50%, #2a1850 0%, #0a0518 70%, transparent 100%);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.7);
+    transform: perspective(400px) rotateX(60deg);
+    z-index: 1;
+  }
+  .orb-stand::before {
+    content: "";
+    position: absolute;
+    inset: 6px 30px;
+    border-radius: 50%;
+    background: linear-gradient(90deg, #3a2a70, #e9c46a, #3a2a70);
+    opacity: 0.7;
+  }
+
+  .orb {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 2;
+    background:
+      radial-gradient(circle at 32% 28%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.1) 8%, transparent 18%),
+      radial-gradient(circle at 68% 72%, rgba(30, 10, 70, 0.9) 0%, transparent 45%),
+      radial-gradient(circle at 50% 50%, #6a4cff 0%, #3a1f8a 35%, #1a0b48 65%, #060220 100%);
+    box-shadow:
+      inset -30px -40px 60px rgba(0,0,0,0.6),
+      inset 20px 20px 50px rgba(180, 150, 255, 0.25),
+      0 0 80px rgba(106, 76, 255, 0.45),
+      0 0 140px rgba(106, 76, 255, 0.25);
+    animation: pulse 4s ease-in-out infinite;
+    transition: transform .4s;
+    overflow: hidden;
+  }
+  .orb:hover { transform: translateY(-4px) scale(1.02); }
+  .orb:active { transform: translateY(0) scale(0.99); }
+
+  /* swirling fog inside ball */
+  .orb::before, .orb::after {
+    content: "";
+    position: absolute;
+    inset: -25%;
+    background: radial-gradient(ellipse at 30% 30%, rgba(200, 180, 255, 0.35), transparent 60%),
+                radial-gradient(ellipse at 70% 70%, rgba(120, 80, 220, 0.45), transparent 55%);
+    border-radius: 50%;
+    filter: blur(12px);
+    opacity: 0.7;
+    animation: swirl 14s linear infinite;
+  }
+  .orb::after {
+    animation: swirl 22s linear infinite reverse;
+    background: radial-gradient(ellipse at 20% 80%, rgba(255, 200, 150, 0.28), transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(150, 100, 255, 0.3), transparent 60%);
+  }
+  @keyframes swirl {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: inset -30px -40px 60px rgba(0,0,0,0.6), inset 20px 20px 50px rgba(180, 150, 255, 0.25), 0 0 80px rgba(106, 76, 255, 0.45), 0 0 140px rgba(106, 76, 255, 0.25); }
+    50%     { box-shadow: inset -30px -40px 60px rgba(0,0,0,0.6), inset 20px 20px 50px rgba(200, 170, 255, 0.35), 0 0 110px rgba(140, 100, 255, 0.65), 0 0 200px rgba(140, 100, 255, 0.35); }
+  }
+
+  .orb-highlight {
+    position: absolute;
+    top: 10%;
+    left: 18%;
+    width: 30%;
+    height: 22%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.85), rgba(255,255,255,0) 70%);
+    filter: blur(2px);
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .orb-icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
+    filter: drop-shadow(0 0 18px rgba(233, 196, 106, 0.95)) drop-shadow(0 0 36px rgba(233, 196, 106, 0.55));
+    opacity: 0;
+    transform: scale(0.2);
+    transition: opacity .9s ease-out, transform 1.1s cubic-bezier(.2,.9,.3,1.4);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .orb-icon svg { width: 110px; height: 110px; stroke-width: 1.5; }
+  .orb.revealed .orb-icon { opacity: 1; transform: scale(1); }
+  .orb.revealed::before, .orb.revealed::after { opacity: 0.35; }
+
+  .orb-hint {
+    margin-top: 22px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--gold-soft);
+    opacity: 0.75;
+    letter-spacing: 0.18em;
+    text-transform: lowercase;
+    animation: hint-glow 3s ease-in-out infinite alternate;
+  }
+  @keyframes hint-glow {
+    from { opacity: 0.45; text-shadow: 0 0 6px rgba(233,196,106,0.2); }
+    to   { opacity: 0.95; text-shadow: 0 0 14px rgba(233,196,106,0.7); }
+  }
+
+  .orb-label {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.4em;
+    color: var(--gold-dim);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    transition: opacity .5s ease;
+  }
+
+  /* ─── Performance sequence ─── */
+  .instructions { transition: opacity .5s ease; }
+
+  /* Let falling bricks escape the chart panel, and hide the panel itself the
+     instant the performance begins — no fade. */
+  body.performing .chart {
+    overflow: visible;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  body.performing .chart::before,
+  body.performing .chart::after { opacity: 0; }
+  body.performing .card { pointer-events: none; }
+  body.performing .instructions,
+  body.performing .orb-label,
+  body.performing .orb-hint,
+  body.performing .orb-stand { opacity: 0; }
+
+  /* Orb flies to the center of the viewport via JS-set CSS vars */
+  .orb { transition: transform .4s; }
+  body.performing .orb {
+    transform: translate(var(--cx, 0px), var(--cy, 0px)) scale(1.4);
+    transition: transform 1.1s cubic-bezier(.4,.1,.2,1);
+    z-index: 20;
+    pointer-events: none;
+  }
+  body.performing .orb:hover { transform: translate(var(--cx, 0px), var(--cy, 0px)) scale(1.4); }
+  body.performing .orb.revealed { pointer-events: auto; cursor: pointer; }
+  body.performing .orb.revealed:hover { transform: translate(var(--cx, 0px), var(--cy, 0px)) scale(1.44); }
+
+  .orb.charging {
+    animation: pulse 4s ease-in-out infinite, charge .7s ease-in-out;
+  }
+  @keyframes charge {
+    0%   { filter: brightness(1) saturate(1); }
+    50%  { filter: brightness(1.7) saturate(1.7); }
+    100% { filter: brightness(1) saturate(1); }
+  }
+
+  /* cards falling like bricks */
+  @keyframes brickDrop {
+    0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+    14%  { transform: translate(0, 6px) rotate(2deg); opacity: 1; }
+    100% { transform: translate(var(--dx, 0px), 120vh) rotate(var(--rot, 30deg)); opacity: 0; }
+  }
+  body.performing .card {
+    animation: brickDrop 1.3s cubic-bezier(.55, 0, .85, .2) var(--delay, 0ms) forwards;
+  }
+
+  /* cards rising back into place */
+  @keyframes brickRise {
+    0%   { transform: translate(var(--dx, 0px), -120vh) rotate(var(--rot, -20deg)); opacity: 0; }
+    60%  { opacity: 1; }
+    100% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  }
+  body.returning .card {
+    animation: brickRise 1.05s cubic-bezier(.25, .85, .35, 1) var(--delay, 0ms) both;
+    pointer-events: none;
+  }
+
+  /* ─── Responsive: tablets & phones ─── */
+  @media (max-width: 900px) {
+    html, body {
+      overflow: auto;
+      min-height: 100%;
+      height: auto;
+    }
+    header { padding: 14px 14px 4px; }
+    h1 {
+      font-size: 22px;
+      letter-spacing: 0.28em;
+    }
+    h1::before, h1::after {
+      margin: 0 10px;
+      font-size: 14px;
+    }
+    .instructions {
+      font-size: 16px;
+      line-height: 1.35;
+      padding: 0 6px;
+    }
+    main {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto;
+      gap: 18px;
+      padding: 6px 12px 20px;
+      height: auto;
+      min-height: calc(100vh - 120px);
+    }
+    .chart {
+      padding: 6px;
+      min-height: 60vh;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+    }
+    .chart::before, .chart::after { display: none; }
+    .grid { gap: 2px; }
+    .card {
+      padding: 2px;
+      border-radius: 4px;
+      background: transparent;
+      border: none;
+      gap: 3px;
+    }
+    .card:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: transparent;
+    }
+    .card .num { font-size: 13px; }
+    .card .icon { width: 26px; height: 26px; }
+
+    .orb-column { padding: 4px 0 8px; }
+    .orb {
+      width: 170px;
+      height: 170px;
+    }
+    .orb-stand { width: 130px; height: 22px; }
+    .orb-icon svg { width: 68px; height: 68px; }
+    .orb-label { font-size: 10px; letter-spacing: 0.3em; margin-bottom: 8px; }
+    .orb-hint { margin-top: 12px; font-size: 13px; }
+  }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 18px; letter-spacing: 0.22em; }
+    h1::before, h1::after { margin: 0 6px; }
+    .instructions { font-size: 14px; }
+    main { padding: 4px 6px 16px; }
+    .chart { padding: 4px; min-height: 55vh; }
+    .grid { gap: 1px; }
+    .card { padding: 1px; gap: 2px; }
+    .card .num { font-size: 12px; }
+    .card .icon { width: 22px; height: 22px; }
+    .orb { width: 140px; height: 140px; }
+    .orb-stand { width: 110px; height: 18px; }
+    .orb-icon svg { width: 56px; height: 56px; }
+    .orb-hint { font-size: 12px; letter-spacing: 0.12em; margin-top: 10px; }
+  }
+
+  /* Landscape phones: keep two-column layout but compact everything */
+  @media (max-height: 500px) and (orientation: landscape) {
+    header { padding: 8px 16px 2px; }
+    h1 { font-size: 18px; }
+    .instructions { font-size: 13px; margin-top: 4px; }
+    main {
+      grid-template-columns: 1fr 240px;
+      gap: 12px;
+      padding: 4px 14px 10px;
+      height: calc(100vh - 68px);
+    }
+    .chart { padding: 8px; }
+    .grid { gap: 3px; }
+    .card .num { font-size: 10px; }
+    .card .icon { width: 14px; height: 14px; }
+    .orb { width: 170px; height: 170px; }
+    .orb-stand { width: 130px; height: 20px; }
+    .orb-icon svg { width: 66px; height: 66px; }
+    .orb-label { font-size: 10px; margin-bottom: 6px; }
+    .orb-hint { margin-top: 10px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+  <div class="stars"></div>
+
+  <header>
+    <h1>Mind Reader</h1>
+    <p class="instructions">
+      Choose any two-digit number · add its digits together · subtract the sum from your original number · find that number on the chart · fix its symbol in your mind · then touch the crystal.
+    </p>
+  </header>
+
+  <main>
+    <section class="chart">
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <aside class="orb-column">
+      <div class="orb-label">Scrying Glass</div>
+      <div class="orb" id="orb" role="button" tabindex="0" aria-label="Crystal ball">
+        <div class="orb-icon" id="orbIcon"></div>
+        <div class="orb-highlight"></div>
+      </div>
+      <div class="orb-stand"></div>
+      <div class="orb-hint" id="orbHint">✦ touch to divine ✦</div>
+    </aside>
+  </main>
+
+  <script src="https://unpkg.com/lucide@0.454.0/dist/umd/lucide.min.js"></script>
+  <script>
+    // Multiples of 9 within 0–100 — every one of these gets the SAME icon each round.
+    const ANSWER_NUMBERS = new Set([0, 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99]);
+
+    // Curated mystical-leaning Lucide icon names. 120 entries → pool comfortably exceeds
+    // the 90 distinct icons we need (1 answer + 89 decoys).
+    const ICON_POOL = [
+      "star","moon","sun","sparkles","flame","eye","key","key-round","feather","diamond",
+      "crown","clover","anchor","leaf","heart","skull","gem","wand-2","snowflake","compass",
+      "bone","cat","bird","fish","rabbit","turtle","cherry","grape","apple","carrot",
+      "cookie","donut","pizza","cake","candy","coffee","croissant","popcorn","banana","cloud",
+      "rainbow","wind","waves","mountain","tent","flower","flower-2","sprout","shell","snail",
+      "ghost","atom","axe","swords","shield","target","zap","lightbulb","hourglass","scroll",
+      "book","book-open","ribbon","gift","map","globe","sunrise","sunset","umbrella","bell",
+      "bomb","camera","castle","drum","droplet","flag","flashlight","footprints","guitar","hammer",
+      "handshake","hexagon","infinity","lamp","lock","magnet","medal","music","octagon","palette",
+      "parachute","pentagon","piano","pill","pin","plane","puzzle","pyramid","radar","rocket",
+      "scissors","telescope","microscope","triangle","heart-pulse","paw-print","aperture","tree-pine","tree-deciduous","mountain-snow",
+      "party-popper","gauge","dice-5","dice-3","clock","anvil","brain","crown","sailboat","ship-wheel"
+    ];
+
+    // Fisher–Yates
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Return the raw SVG string for a given Lucide icon name, or a fallback.
+    function iconSvg(name) {
+      const icons = window.lucide && window.lucide.icons;
+      if (!icons) return "";
+      // Lucide stores icons under PascalCase keys (e.g. "star" → "Star", "wand-2" → "Wand2").
+      const key = name
+        .split("-")
+        .map(s => s.charAt(0).toUpperCase() + s.slice(1))
+        .join("");
+      const node = icons[key];
+      if (!node) {
+        // fallback: a plain sparkle
+        return icons.Star ? lucide.createElement(icons.Star).outerHTML : "✦";
+      }
+      return lucide.createElement(node).outerHTML;
+    }
+
+    const state = { answerIconName: null, revealed: false, busy: false };
+
+    // ─── Audio: Web Audio API magic chimes & whoosh, no external assets ───
+    let audioCtx = null;
+    function audio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+    function tone({ freq = 880, dur = 0.5, type = "sine", gain = 0.18, attack = 0.01, decay = 0.4, delay = 0, detune = 0 }) {
+      const ctx = audio();
+      const t0 = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      osc.detune.value = detune;
+      osc.connect(g);
+      g.connect(ctx.destination);
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(gain, t0 + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + attack + decay);
+      osc.start(t0);
+      osc.stop(t0 + attack + decay + 0.05);
+    }
+    function noiseWhoosh({ dur = 0.8, gain = 0.12, delay = 0 } = {}) {
+      const ctx = audio();
+      const t0 = ctx.currentTime + delay;
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(400, t0);
+      filter.frequency.exponentialRampToValueAtTime(3000, t0 + dur);
+      filter.Q.value = 1.2;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(gain, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(filter); filter.connect(g); g.connect(ctx.destination);
+      src.start(t0);
+      src.stop(t0 + dur + 0.05);
+    }
+    function playClickSpell() {
+      // soft whoosh + shimmering bell cascade
+      noiseWhoosh({ dur: 1.1, gain: 0.09 });
+      // bell harmonics (C5 + G5 + E6 + C6) staggered
+      tone({ freq: 523.25, type: "triangle", gain: 0.22, decay: 1.4, delay: 0.00 });
+      tone({ freq: 783.99, type: "triangle", gain: 0.16, decay: 1.6, delay: 0.08 });
+      tone({ freq: 1318.5, type: "sine",     gain: 0.12, decay: 1.8, delay: 0.18 });
+      tone({ freq: 1046.5, type: "sine",     gain: 0.10, decay: 2.0, delay: 0.30 });
+      // low rumble underneath
+      tone({ freq: 65.41,  type: "sawtooth", gain: 0.06, attack: 0.05, decay: 1.2, delay: 0.00 });
+    }
+    function playReveal() {
+      // rising sparkle arpeggio as icon appears
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0];
+      notes.forEach((f, i) => {
+        tone({ freq: f, type: "sine", gain: 0.14, attack: 0.005, decay: 0.9, delay: i * 0.06 });
+      });
+      // warm pad
+      tone({ freq: 261.63, type: "triangle", gain: 0.08, attack: 0.2, decay: 1.8, delay: 0.0 });
+      tone({ freq: 392.00, type: "triangle", gain: 0.06, attack: 0.2, decay: 1.8, delay: 0.0 });
+    }
+    function playReturn() {
+      noiseWhoosh({ dur: 0.9, gain: 0.07 });
+      tone({ freq: 392.00, type: "triangle", gain: 0.14, decay: 0.9, delay: 0.0 });
+      tone({ freq: 523.25, type: "triangle", gain: 0.10, decay: 1.1, delay: 0.12 });
+    }
+
+    function newRound(opts = {}) {
+      // Shuffle pool, take unique icons: first is the "answer" for all multiples of 9.
+      const pool = shuffle([...ICON_POOL]);
+      const answerIcon = pool[0];
+      const decoys = pool.slice(1);
+
+      // Assign each number 0–100 an icon.
+      const iconFor = new Array(101);
+      let d = 0;
+      for (let n = 0; n <= 100; n++) {
+        iconFor[n] = ANSWER_NUMBERS.has(n) ? answerIcon : decoys[d++];
+      }
+
+      // Numbers laid out in descending order: 100, 99, 98, … 1, 0
+      const order = Array.from({ length: 101 }, (_, i) => 100 - i);
+
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+
+      const frag = document.createDocumentFragment();
+      order.forEach((num, i) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        // row-by-row drop timing + slight horizontal drift + spin
+        const row = Math.floor(i / 13);
+        const col = i % 13;
+        card.style.setProperty("--delay", (row * 50 + col * 12) + "ms");
+        card.style.setProperty("--dx", (Math.random() * 80 - 40).toFixed(0) + "px");
+        card.style.setProperty("--rot", (Math.random() * 80 - 40).toFixed(0) + "deg");
+
+        const icoDiv = document.createElement("div");
+        icoDiv.className = "icon";
+        icoDiv.innerHTML = iconSvg(iconFor[num]);
+
+        const numDiv = document.createElement("div");
+        numDiv.className = "num";
+        numDiv.textContent = num;
+
+        card.appendChild(icoDiv);
+        card.appendChild(numDiv);
+        frag.appendChild(card);
+      });
+      // fill 3 empty cells at end of 13×8 grid so layout stays centered
+      for (let i = 0; i < 3; i++) {
+        const spacer = document.createElement("div");
+        spacer.style.visibility = "hidden";
+        frag.appendChild(spacer);
+      }
+      grid.appendChild(frag);
+
+      state.answerIconName = answerIcon;
+
+      if (!opts.skipReset) {
+        state.revealed = false;
+        const orb = document.getElementById("orb");
+        const orbIcon = document.getElementById("orbIcon");
+        const orbHint = document.getElementById("orbHint");
+        orb.classList.remove("revealed");
+        orbIcon.innerHTML = "";
+        orbHint.textContent = "✦ touch to divine ✦";
+      }
+    }
+
+    function performReveal() {
+      const orb = document.getElementById("orb");
+      const orbIcon = document.getElementById("orbIcon");
+      const orbHint = document.getElementById("orbHint");
+
+      state.busy = true;
+      orb.classList.add("charging");
+      playClickSpell();
+
+      // Compute the translation that moves the orb's center to the viewport center.
+      const rect = orb.getBoundingClientRect();
+      const dx = window.innerWidth / 2 - (rect.left + rect.width / 2);
+      const dy = window.innerHeight / 2 - (rect.top + rect.height / 2);
+      orb.style.setProperty("--cx", dx + "px");
+      orb.style.setProperty("--cy", dy + "px");
+
+      // Trigger the drop + orb glide on the next frame so transitions engage.
+      requestAnimationFrame(() => {
+        document.body.classList.add("performing");
+      });
+
+      // Reveal icon after cards have largely fallen and orb is centered.
+      setTimeout(() => {
+        orbIcon.innerHTML = iconSvg(state.answerIconName);
+        void orb.offsetWidth;
+        orb.classList.add("revealed");
+        orb.classList.remove("charging");
+        playReveal();
+        state.revealed = true;
+        state.busy = false;
+        orbHint.textContent = "✦ touch again for a new vision ✦";
+      }, 1500);
+    }
+
+    function performReturn() {
+      const orb = document.getElementById("orb");
+      const orbIcon = document.getElementById("orbIcon");
+      const orbHint = document.getElementById("orbHint");
+
+      state.busy = true;
+      orbHint.textContent = "";
+      playReturn();
+
+      // Fade the revealed icon inside the orb
+      orb.classList.remove("revealed");
+      setTimeout(() => { orbIcon.innerHTML = ""; }, 500);
+
+      // Order matters: swap class state BEFORE rebuilding the grid, so the new
+      // cards are born into the "returning" state and pick up the rise animation
+      // rather than the drop animation inherited from "performing".
+      document.body.classList.remove("performing");
+      document.body.classList.add("returning");
+      newRound({ skipReset: true });
+
+      setTimeout(() => {
+        document.body.classList.remove("returning");
+        state.revealed = false;
+        state.busy = false;
+        orbHint.textContent = "✦ touch to divine ✦";
+      }, 1750);
+    }
+
+    function onOrbClick() {
+      if (state.busy) return;
+      if (!state.revealed) performReveal();
+      else performReturn();
+    }
+
+    function boot() {
+      if (!window.lucide) {
+        // CDN didn't load — retry briefly
+        return setTimeout(boot, 100);
+      }
+      newRound();
+      const orb = document.getElementById("orb");
+      orb.addEventListener("click", onOrbClick);
+      orb.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOrbClick(); }
+      });
+    }
+    document.addEventListener("DOMContentLoaded", boot);
+  </script>
+</body>
+</html>
